@@ -10,4 +10,5 @@ import java.util.List;
 public interface EstudianteRepository extends JpaRepository<Estudiante, Long> {
     List<Estudiante> findByNombre(String nombre);
     boolean existsByNombre(String nombre);
+    boolean existsByEmail(String email);
 }
