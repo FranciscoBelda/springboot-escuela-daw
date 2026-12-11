@@ -1,6 +1,7 @@
 package com.digitechfp.escuela.config;
 
 import com.digitechfp.escuela.entity.Estudiante;
+import com.digitechfp.escuela.entity.PerfilAcademico;
 import com.digitechfp.escuela.entity.Profesor;
 import com.digitechfp.escuela.repository.EstudianteRepository;
 import com.digitechfp.escuela.repository.ProfesorRepository;
@@ -18,8 +19,11 @@ public class InializadorDatos {
     CommandLineRunner initData(EstudianteRepository estudianteRepository, ProfesorRepository profesorRepository){
         return args -> {
             // Vamos a crear un estudiante y lo vamos a guardar
-            Estudiante estudiante1 = new Estudiante("Paco","paco@perfumerias.com",32);
-            Estudiante estudiante2 = new Estudiante("Laura","laura@losmisterios.com",32);
+            PerfilAcademico perfilAcademico1 = new PerfilAcademico("Estudiante PRO","C1");
+            PerfilAcademico perfilAcademico2 = new PerfilAcademico("Estudiante GAÑÁN","A1");
+
+            Estudiante estudiante1 = new Estudiante("Paco","paco@perfumerias.com",32, perfilAcademico1);
+            Estudiante estudiante2 = new Estudiante("Laura","laura@losmisterios.com",32, perfilAcademico2);
             estudianteRepository.save(estudiante1);
             estudianteRepository.save(estudiante2);
             System.out.println("Estudiantes guardados correctamente en la base de datos.");

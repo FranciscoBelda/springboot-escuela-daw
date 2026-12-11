@@ -24,12 +24,18 @@ public class Estudiante {
     @Column(name = "edad")
     private int edad;
 
+    // ESTUDIANTE ES PARTE DOMINANTE EN RELACIÓN 1a1
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "perfil_id", referencedColumnName = "id")
+    private PerfilAcademico perfilAcademico;
+
     // CONSTRUCTOR SIN ID PARA INSERTAR NUEVOS ESTUDIANTES
 
-    public Estudiante(String nombre, String email, int edad) {
+
+    public Estudiante(String nombre, String email, int edad, PerfilAcademico perfilAcademico) {
         this.nombre = nombre;
         this.email = email;
         this.edad = edad;
+        this.perfilAcademico = perfilAcademico;
     }
-    
 }

@@ -1,6 +1,7 @@
 package com.digitechfp.escuela.controllers;
 
 import com.digitechfp.escuela.entity.Estudiante;
+import com.digitechfp.escuela.entity.PerfilAcademico;
 import com.digitechfp.escuela.services.EstudianteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,8 +31,8 @@ public class EstudianteController {
     }
 
     @GetMapping("/all")
-    public List<Estudiante> findAll(){
-        return estudianteService.findAll();
+    public ResponseEntity<List<Estudiante>> findAll(){
+        return ResponseEntity.ok(estudianteService.findAll());
     }
 
     @GetMapping("/estudiante/{id}")
@@ -49,6 +50,22 @@ public class EstudianteController {
                     estudianteExistente.setNombre(datosEstudiante.getNombre());
                     estudianteExistente.setEmail(datosEstudiante.getEmail());
                     estudianteExistente.setEdad(datosEstudiante.getEdad());
+
+                    // Relación 1a1
+                    if (datosEstudiante.getPerfilAcademico() != null){
+                        if (estudianteExistente.getPerfilAcademico() != null){
+                            // TENGO PERFIL ACADÉMICO, POR LO TANTO LO MODIFICO
+                            estudianteExistente.getPerfilAcademico().setBiografia(datosEstudiante.getPerfilAcademico().getBiografia());
+                            estudianteExistente.getPerfilAcademico().setNivelIngles(datosEstudiante.getPerfilAcademico().getNivelIngles());
+                        }else {
+                            // NO TENGO PERFIL ACADEMICO, LE CREO UNO NUEVO
+                            estudianteExistente.setPerfilAcademico(datosEstudiante.getPerfilAcademico());
+                        }
+                    }else {
+                        // SI ENVIAMOS NULL, SE DESVINCULA O ELIMINA LA RELACIÓN
+                        estudianteExistente.setPerfilAcademico(null);
+                    }
+
 
                     Estudiante estudianteActualizado = estudianteService.save(estudianteExistente);
                     return ResponseEntity.status(HttpStatus.OK)
@@ -75,6 +92,30 @@ public class EstudianteController {
                                     estudianteExistente.setEdad(((Number) valor).intValue());
                                 }
                                 break;
+                            case "perfilAcademico":
+                                if (valor instanceof Map){
+                                    @SuppressWarnings("unchecked") Map<String, Object> datosExpediente = (Map<String, Object>) valor;
+
+                                    // SI EL ESTUDIANTE NO TIENE EXPEDIENTE PREVIO, CREAMOS UNO
+                                    PerfilAcademico perfilAcademico = estudianteExistente.getPerfilAcademico();
+                                    if (perfilAcademico == null){
+                                        perfilAcademico = new PerfilAcademico();
+                                    }
+                                    estudianteExistente.setPerfilAcademico(perfilAcademico);
+
+                                    // ACTUALIZAMOS LOS CAMPOS INCLUIDOS EN EL JSON
+                                    if (datosExpediente.containsKey("biografia")){
+                                        perfilAcademico.setBiografia((String) datosExpediente.get("biografia"));
+                                    }
+                                    if (datosExpediente.containsKey("nivelIngles")){
+                                        perfilAcademico.setNivelIngles((String) datosExpediente.get("nivelIngles"));
+                                    }
+
+                                } else if (valor == null) {
+                                    estudianteExistente.setPerfilAcademico(null);
+                                }
+                                break;
+
                         }
                     });
                     Estudiante estudianteActualizado = estudianteService.save(estudianteExistente);
